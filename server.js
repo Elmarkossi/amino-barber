@@ -3,7 +3,7 @@ const express = require("express");
 const bodyParser = require("body-parser");
 const sqlite3 = require("sqlite3").verbose();
 const path = require("path");
-const fs = require("fs"); // <= gardé ici
+const fs = require("fs");
 const nodemailer = require("nodemailer");
 const twilio = require("twilio");
 const cron = require("node-cron");
@@ -126,11 +126,16 @@ function generateSlots() {
 }
 
 // ---------------------- ROUTES ----------------------
-// (tout ton code API ici inchangé ...)
+// ... tes routes API ici ...
 
-// Serve frontend
-app.get("*", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "index.html"));
+// Route pour la page admin
+app.get('/admin', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'admin.html'));
+});
+
+// Route catch-all pour le frontend (index.html)
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 app.listen(PORT, () => console.log(`Server listening on port ${PORT}`));
