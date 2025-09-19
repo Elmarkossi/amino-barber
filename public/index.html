@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="it" x-data="app()" x-init="init()" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AMINO BARBER</title>
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Alpine.js -->
+    <script
+      src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"
+      defer
+    ></script>
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        font-family: "Montserrat", sans-serif;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-950 text-white">
+    <!-- Header -->
+    <header class="fixed w-full bg-gray-900/80 backdrop-blur-md z-50">
+      <div class="max-w-6xl mx-auto flex justify-between items-center p-4">
+        <!-- Logo + Nom -->
+        <div class="flex items-center space-x-2">
+          <img
+            src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9ImJsYWNrIiAvPjwvc3ZnPg=="
+            alt="Logo AMINO BARBER"
+            class="h-10 w-10 rounded-full"
+          />
+          <h1 class="text-2xl font-bold">AMINO BARBER</h1>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="space-x-6 hidden md:block">
+          <a href="#home" class="hover:text-orange-400" x-text="t('home')"></a>
+          <a
+            href="#services"
+            class="hover:text-orange-400"
+            x-text="t('services')"
+          ></a>
+          <a
+            href="#reviews"
+            class="hover:text-orange-400"
+            x-text="t('reviews')"
+          ></a>
+          <a
+            href="#booking"
+            class="hover:text-orange-400"
+            x-text="t('booking')"
+          ></a>
+        </nav>
+
+        <!-- Langues -->
+        <div class="space-x-2">
+          <button @click="setLang('it')" class="px-2">IT</button>
+          <button @click="setLang('fr')" class="px-2">FR</button>
+          <button @click="setLang('en')" class="px-2">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section
+      id="home"
+      class="h-screen flex items-center justify-center relative bg-cover bg-center"
+      style="
+        background-image: url('https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=1600&q=80');
+      "
+    >
+      <div class="absolute inset-0 bg-black/60"></div>
+      <div class="relative z-10 text-center">
+        <h2
+          class="text-4xl md:text-6xl font-bold mb-4"
+          x-text="t('motto')"
+        ></h2>
+        <a
+          href="#booking"
+          class="px-6 py-3 bg-orange-500 hover:bg-orange-600 rounded text-lg"
+          x-text="t('book_now')"
+        ></a>
+      </div>
+    </section>
+
+    <!-- Services -->
+    <section id="services" class="max-w-6xl mx-auto py-16 px-6">
+      <h3
+        class="text-3xl font-bold text-center mb-12"
+        x-text="t('services_title')"
+      ></h3>
+      <div class="grid md:grid-cols-3 gap-8">
+        <template x-for="s in services" :key="s.name">
+          <div
+            class="bg-gray-800 rounded-lg overflow-hidden shadow hover:scale-105 transition"
+          >
+            <img :src="s.image" alt="" class="h-48 w-full object-cover" />
+            <div class="p-4">
+              <h4 class="font-bold text-lg" x-text="s.name"></h4>
+            </div>
+          </div>
+        </template>
+      </div>
+    </section>
+
+    <!-- Booking -->
+    <section
+      id="booking"
+      class="max-w-6xl mx-auto grid md:grid-cols-2 gap-6 p-6"
+    >
+      <!-- Calendar -->
+      <div class="bg-gray-900 text-white rounded-lg p-4">
+        <h3 class="text-lg font-bold mb-3" x-text="t('select_datetime')"></h3>
+        <!-- Calendar header -->
+        <div class="flex justify-between items-center mb-4">
+          <button @click="prevMonth()" class="px-2">&lt;</button>
+          <span class="font-bold" x-text="monthName() + ' ' + year"></span>
+          <button @click="nextMonth()" class="px-2">&gt;</button>
+        </div>
+        <!-- Days -->
+        <div class="grid grid-cols-7 gap-1 text-center text-sm mb-2">
+          <template x-for="d in weekDays">
+            <div class="font-bold" x-text="d"></div>
+          </template>
+        </div>
+        <div class="grid grid-cols-7 gap-1 text-center">
+          <template x-for="d in days" :key="d.date + d.day">
+            <div
+              @click="!d.empty && selectDate(d)"
+              class="p-2 cursor-pointer rounded"
+              :class="{
+                'bg-orange-500 text-white': d.date === selectedDate && !d.empty,
+                'hover:bg-gray-700': !d.empty
+              }"
+            >
+              <span x-text="d.day"></span>
+            </div>
+          </template>
+        </div>
+        <!-- Time slots -->
+        <div class="grid grid-cols-2 gap-2 mt-4">
+          <template x-for="s in slots" :key="s.slot">
+            <div
+              @click="selectSlot(s)"
+              class="py-2 rounded text-center cursor-pointer"
+              :class="{
+                'bg-green-600': s.status==='available',
+                'bg-red-600': s.status==='reserved',
+                'bg-gray-700': s.status==='closed',
+                'ring-2 ring-yellow-300': s.slot === form.time_slot
+              }"
+              x-text="s.slot"
+            ></div>
+          </template>
+        </div>
+      </div>
+
+      <!-- Booking form -->
+      <div class="bg-white text-gray-800 rounded-lg p-6">
+        <h3 class="text-lg font-bold mb-4" x-text="t('booking_details')"></h3>
+        <form @submit.prevent="createReservation" class="space-y-3">
+          <input
+            x-model="form.fullname"
+            :placeholder="t('fullname')"
+            class="w-full p-2 border rounded"
+            required
+          />
+          <input
+            x-model="form.phone"
+            :placeholder="t('phone')"
+            class="w-full p-2 border rounded"
+            required
+          />
+          <input
+            x-model="form.password"
+            :placeholder="t('password')"
+            type="password"
+            class="w-full p-2 border rounded"
+            required
+          />
+          <select
+            x-model="form.service"
+            class="w-full p-2 border rounded"
+            required
+          >
+            <option
+              value=""
+              disabled
+              selected
+              x-text="t('select_service')"
+            ></option>
+            <template x-for="s in services" :key="s.name">
+              <option x-text="s.name" :value="s.name"></option>
+            </template>
+          </select>
+          <input
+            :value="form.date"
+            disabled
+            class="w-full p-2 border rounded"
+          />
+          <input
+            :value="form.time_slot"
+            disabled
+            class="w-full p-2 border rounded"
+          />
+          <button
+            type="submit"
+            class="w-full py-2 bg-orange-500 text-white rounded"
+            x-text="t('confirm_booking')"
+          ></button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Gestion réservation -->
+    <section class="max-w-3xl mx-auto p-6">
+      <div class="bg-white text-gray-800 rounded-lg p-6">
+        <h3 class="text-lg font-bold mb-4" x-text="t('manage_booking')"></h3>
+        <form @submit.prevent="login" class="flex space-x-2 mb-4">
+          <input
+            x-model="loginPhone"
+            :placeholder="t('phone')"
+            class="flex-1 p-2 border rounded"
+            required
+          />
+          <input
+            x-model="loginPassword"
+            :placeholder="t('password')"
+            type="password"
+            class="flex-1 p-2 border rounded"
+            required
+          />
+          <button
+            type="submit"
+            class="px-4 bg-gray-900 text-white rounded"
+            x-text="t('login')"
+          ></button>
+        </form>
+        <template x-if="userReservation">
+          <div class="border p-4 rounded bg-gray-100">
+            <p><b x-text="userReservation.fullname"></b></p>
+            <p x-text="userReservation.service"></p>
+            <p
+              x-text="userReservation.date + ' ' + userReservation.time_slot"
+            ></p>
+            <div class="flex space-x-2 mt-2">
+              <button
+                @click="editReservation"
+                class="px-3 py-1 bg-yellow-500 text-white rounded"
+                x-text="t('edit')"
+              ></button>
+              <button
+                @click="cancelReservation"
+                class="px-3 py-1 bg-red-600 text-white rounded"
+                x-text="t('cancel')"
+              ></button>
+            </div>
+          </div>
+        </template>
+      </div>
+    </section>
+
+    <!-- Reviews -->
+    <section id="reviews" class="max-w-6xl mx-auto p-6">
+      <h3 class="text-2xl font-bold mb-6" x-text="t('reviews')"></h3>
+      <div class="grid md:grid-cols-2 gap-4">
+        <template x-for="r in reviews" :key="r.name">
+          <div class="bg-gray-800 p-4 rounded">
+            <p class="font-bold" x-text="r.name"></p>
+            <p
+              class="text-yellow-400"
+              x-text="'★'.repeat(r.rating) + '☆'.repeat(5-r.rating)"
+            ></p>
+            <p x-text="r.comment"></p>
+          </div>
+        </template>
+      </div>
+
+      <!-- Add review -->
+      <div class="bg-gray-100 text-gray-900 p-4 rounded mt-6">
+        <h4 class="font-bold mb-2" x-text="t('add_review')"></h4>
+        <form @submit.prevent="addReview" class="space-y-2">
+          <input
+            x-model="newReview.name"
+            :placeholder="t('fullname')"
+            class="w-full p-2 border rounded"
+            required
+          />
+          <select
+            x-model="newReview.rating"
+            class="w-full p-2 border rounded"
+            required
+          >
+            <option value="" x-text="t('vote')"></option>
+            <option value="5">★★★★★</option>
+            <option value="4">★★★★☆</option>
+            <option value="3">★★★☆☆</option>
+            <option value="2">★★☆☆☆</option>
+            <option value="1">★☆☆☆☆</option>
+          </select>
+          <textarea
+            x-model="newReview.comment"
+            :placeholder="t('comment')"
+            class="w-full p-2 border rounded"
+            required
+          ></textarea>
+          <button
+            type="submit"
+            class="py-2 px-4 bg-orange-500 text-white rounded"
+            x-text="t('add_review')"
+          ></button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Contact + Map -->
+    <section id="contact" class="bg-gray-900 py-10">
+      <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-8 p-6">
+        <div>
+          <h3 class="text-3xl font-bold mb-4" x-text="t('contact')"></h3>
+          <p>
+            <i class="fa fa-map-marker-alt mr-2"></i> Via Bologna 67, Ferrara
+            44121
+          </p>
+          <p><i class="fa fa-phone mr-2"></i> +39 327 588 8276</p>
+          <p><i class="fa fa-envelope mr-2"></i> yannyannick5@gmail.com</p>
+          <p>
+            <i class="fa fa-clock mr-2"></i> <span x-text="t('hours')"></span>
+          </p>
+          <div class="flex space-x-4 mt-4">
+            <a
+              href="https://instagram.com"
+              target="_blank"
+              class="text-pink-500 text-2xl"
+              ><i class="fab fa-instagram"></i
+            ></a>
+            <a
+              href="https://tiktok.com"
+              target="_blank"
+              class="text-gray-200 text-2xl"
+              ><i class="fab fa-tiktok"></i
+            ></a>
+          </div>
+        </div>
+        <div>
+          <iframe
+            src="https://www.google.com/maps?q=Via+Bologna+67,+Ferrara,+Italy&output=embed"
+            class="w-full h-64 rounded border-0"
+          ></iframe>
+        </div>
+      </div>
+    </section>
+
+    <footer class="bg-black text-center py-4">
+      <p>&copy; 2025 AMINO BARBER. Tutti i diritti riservati. By Elom_mario</p>
+    </footer>
+
+    <!-- Alpine.js Logic -->
+    <script>
+      function app() {
+        return {
+          lang: "it",
+          translations: {
+            it: {
+              home: "Home",
+              services: "Servizi",
+              reviews: "Recensioni",
+              booking: "Prenotazioni",
+              motto: "Dove il look incontra la perfezione",
+              book_now: "Prenota Ora",
+              services_title: "I Nostri Servizi",
+              select_datetime: "Seleziona Data e Ora",
+              booking_details: "Dettagli Prenotazione",
+              fullname: "Nome Completo",
+              phone: "Telefono",
+              password: "Password",
+              select_service: "Seleziona un servizio",
+              confirm_booking: "Conferma Prenotazione",
+              manage_booking: "Gestisci la Tua Prenotazione",
+              login: "Accedi",
+              edit: "Modifica",
+              cancel: "Cancella",
+              comment: "Commento",
+              add_review: "Lascia una Recensione",
+              contact: "Contattaci",
+              hours: "Lunedì–Sabato: 09-15 / 15-20, Domenica: Chiuso",
+              vote: "Voto",
+            },
+            fr: {
+              home: "Accueil",
+              services: "Services",
+              reviews: "Avis",
+              booking: "Réservations",
+              motto: "Là où le style rencontre la perfection",
+              book_now: "Réservez Maintenant",
+              services_title: "Nos Services",
+              select_datetime: "Sélectionnez Date et Heure",
+              booking_details: "Détails de Réservation",
+              fullname: "Nom Complet",
+              phone: "Téléphone",
+              password: "Mot de passe",
+              select_service: "Sélectionnez un service",
+              confirm_booking: "Confirmer Réservation",
+              manage_booking: "Gérer ma Réservation",
+              login: "Connexion",
+              edit: "Modifier",
+              cancel: "Annuler",
+              comment: "Commentaire",
+              add_review: "Laisser un Avis",
+              contact: "Contactez-nous",
+              hours: "Lun–Sam: 09-15 / 15-20, Dimanche: Fermé",
+              vote: "Note",
+            },
+            en: {
+              home: "Home",
+              services: "Services",
+              reviews: "Reviews",
+              booking: "Booking",
+              motto: "Where style meets perfection",
+              book_now: "Book Now",
+              services_title: "Our Services",
+              select_datetime: "Select Date & Time",
+              booking_details: "Booking Details",
+              fullname: "Full Name",
+              phone: "Phone",
+              password: "Password",
+              select_service: "Select a service",
+              confirm_booking: "Confirm Booking",
+              manage_booking: "Manage Your Booking",
+              login: "Login",
+              edit: "Edit",
+              cancel: "Cancel",
+              comment: "Comment",
+              add_review: "Leave a Review",
+              contact: "Contact Us",
+              hours: "Mon–Sat: 09-15 / 15-20, Sunday: Closed",
+              vote: "Rating",
+            },
+          },
+          t(k) {
+            return this.translations[this.lang][k] || k;
+          },
+          setLang(l) {
+            this.lang = l;
+          },
+
+          year: new Date().getFullYear(),
+          month: new Date().getMonth(),
+          days: [],
+          weekDays: ["Dom", "Lun", "Mar", "Mer", "Gio", "Ven", "Sab"],
+          selectedDate: new Date().toISOString().slice(0, 10),
+          slots: [],
+          form: {
+            fullname: "",
+            phone: "",
+            password: "",
+            service: "",
+            date: "",
+            time_slot: "",
+          },
+          services: [
+            {
+              name: "Taglio di capelli",
+              image:
+                "https://images.unsplash.com/photo-1605810230434-7631ac7c0d3b?w=600",
+            },
+            {
+              name: "Taglio + Barba",
+              image:
+                "https://images.unsplash.com/photo-1603791440384-56cd371ee9a7?w=600",
+            },
+            {
+              name: "Barba",
+              image:
+                "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?w=600",
+            },
+            {
+              name: "Sfumature",
+              image:
+                "https://images.unsplash.com/photo-1594634733231-bd6a43c5b6d3?w=600",
+            },
+            {
+              name: "Stile su Misura",
+              image:
+                "https://images.unsplash.com/photo-1599940838238-b1d9c41f4c72?w=600",
+            },
+            {
+              name: "Pacchetto Completo",
+              image:
+                "https://images.unsplash.com/photo-1598256989800-fe5f95e61610?w=600",
+            },
+          ],
+          reviews: [
+            { name: "Marco R.", rating: 5, comment: "Ottimo servizio!" },
+            { name: "Lucia B.", rating: 4, comment: "Professionali e veloci." },
+          ],
+          newReview: { name: "", rating: "", comment: "" },
+
+          loginPhone: "",
+          loginPassword: "",
+          userReservation: null,
+
+          init() {
+            this.buildCalendar();
+            this.loadSlots();
+          },
+          monthName() {
+            return new Date(this.year, this.month).toLocaleString(this.lang, {
+              month: "long",
+            });
+          },
+
+          buildCalendar() {
+            let firstDay = new Date(this.year, this.month, 1).getDay();
+            let end = new Date(this.year, this.month + 1, 0);
+            this.days = [];
+            for (let i = 0; i < firstDay; i++) {
+              this.days.push({ day: "", date: "", empty: true });
+            }
+            for (let i = 1; i <= end.getDate(); i++) {
+              let d = new Date(this.year, this.month, i);
+              this.days.push({
+                day: i,
+                date: `${this.year}-${String(this.month + 1).padStart(
+                  2,
+                  "0"
+                )}-${String(i).padStart(2, "0")}`,
+                weekday: d.toLocaleDateString(this.lang, { weekday: "long" }),
+              });
+            }
+          },
+
+          prevMonth() {
+            this.month--;
+            if (this.month < 0) {
+              this.month = 11;
+              this.year--;
+            }
+            this.buildCalendar();
+          },
+          nextMonth() {
+            this.month++;
+            if (this.month > 11) {
+              this.month = 0;
+              this.year++;
+            }
+            this.buildCalendar();
+          },
+
+          selectDate(d) {
+            if (!d.empty) {
+              this.selectedDate = d.date;
+              this.form.date = d.date;
+              this.loadSlots();
+            }
+          },
+          selectSlot(s) {
+            if (s.status === "available") this.form.time_slot = s.slot;
+          },
+
+          loadSlots() {
+            this.slots = [
+              { slot: "09:00", status: "reserved" },
+              { slot: "09:30", status: "available" },
+              { slot: "10:00", status: "available" },
+              { slot: "10:30", status: "available" },
+              { slot: "11:00", status: "available" },
+              { slot: "11:30", status: "reserved" },
+              { slot: "12:00", status: "reserved" },
+              { slot: "12:30", status: "available" },
+              { slot: "13:00", status: "available" },
+              { slot: "13:30", status: "available" },
+              { slot: "14:00", status: "closed" },
+              { slot: "14:30", status: "closed" },
+              { slot: "15:00", status: "available" },
+              { slot: "15:30", status: "available" },
+              { slot: "16:00", status: "reserved" },
+              { slot: "16:30", status: "available" },
+              { slot: "17:00", status: "available" },
+              { slot: "17:30", status: "available" },
+              { slot: "18:00", status: "reserved" },
+              { slot: "18:30", status: "available" },
+              { slot: "19:00", status: "available" },
+              { slot: "19:30", status: "available" },
+            ];
+          },
+
+          createReservation() {
+            alert("Prenotazione confermata!");
+          },
+          login() {
+            this.userReservation = {
+              fullname: "Mario Rossi",
+              service: "Taglio di capelli",
+              date: "2025-09-12",
+              time_slot: "10:30",
+            };
+          },
+          editReservation() {
+            alert("Modifica la tua prenotazione");
+          },
+          cancelReservation() {
+            this.userReservation = null;
+            alert("Prenotazione annullata");
+          },
+
+          addReview() {
+            if (
+              this.newReview.name &&
+              this.newReview.comment &&
+              this.newReview.rating
+            ) {
+              this.reviews.push({ ...this.newReview });
+              this.newReview = { name: "", rating: "", comment: "" };
+            }
+          },
+        };
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="fr" x-data="adminApp()" xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta charset="UTF-8" />
+    <title>AMINO BARBER - Dashboard Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script
+      src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"
+      defer
+    ></script>
+  </head>
+  <body class="bg-gray-100 text-gray-900" x-init="init()">
+    <!-- Header -->
+    <header
+      class="bg-black text-white p-4 flex justify-between items-center shadow"
+    >
+      <h1 class="text-xl font-bold">💈 AMINO BARBER - Admin Dashboard</h1>
+      <div class="space-x-2" x-show="loggedIn">
+        <button
+          @click="view='day'"
+          :class="view==='day' ? 'bg-orange-500' : 'bg-gray-700'"
+          class="px-4 py-2 rounded"
+        >
+          Jour
+        </button>
+        <button
+          @click="view='week'"
+          :class="view==='week' ? 'bg-orange-500' : 'bg-gray-700'"
+          class="px-4 py-2 rounded"
+        >
+          Semaine
+        </button>
+        <button
+          @click="logout"
+          class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded"
+        >
+          Déconnexion
+        </button>
+      </div>
+    </header>
+
+    <!-- Login -->
+    <div
+      class="p-6 max-w-md mx-auto mt-10 bg-white rounded shadow"
+      x-show="!loggedIn"
+    >
+      <h2 class="text-2xl font-bold mb-4">Connexion Admin</h2>
+      <form @submit.prevent="login">
+        <input
+          type="text"
+          x-model="loginPhone"
+          placeholder="Téléphone admin"
+          class="w-full p-2 border rounded mb-3"
+          required
+        />
+        <input
+          type="password"
+          x-model="loginPass"
+          placeholder="Mot de passe"
+          class="w-full p-2 border rounded mb-3"
+          required
+        />
+        <button
+          class="w-full bg-black text-white py-2 rounded hover:bg-gray-800"
+        >
+          Connexion
+        </button>
+      </form>
+    </div>
+
+    <!-- Dashboard -->
+    <main class="p-6" x-show="loggedIn">
+      <!-- Vue du jour -->
+      <section
+        class="bg-white p-6 rounded shadow max-w-6xl mx-auto"
+        x-show="view==='day'"
+      >
+        <h2 class="text-2xl font-bold mb-4">📅 Rendez-vous du jour</h2>
+        <p class="text-gray-500 mb-4" x-text="'Aujourd’hui : ' + today"></p>
+        <template x-if="reservationsDay.length===0">
+          <p class="text-gray-400">Aucun rendez-vous aujourd’hui.</p>
+        </template>
+        <div class="overflow-x-auto" x-show="reservationsDay.length > 0">
+          <table class="min-w-full text-sm">
+            <thead class="bg-gray-200">
+              <tr>
+                <th class="px-4 py-2 text-left">Heure</th>
+                <th class="px-4 py-2 text-left">Nom</th>
+                <th class="px-4 py-2 text-left">Service</th>
+                <th class="px-4 py-2 text-left">Téléphone</th>
+                <th class="px-4 py-2 text-left">Statut</th>
+                <th class="px-4 py-2">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="r in reservationsDay" :key="r.id">
+                <tr
+                  class="border-t"
+                  :class="r.status==='confirmed' ? 'bg-green-50' : ''"
+                >
+                  <td class="px-4 py-2" x-text="r.time_slot"></td>
+                  <td class="px-4 py-2" x-text="r.fullname"></td>
+                  <td class="px-4 py-2" x-text="r.service"></td>
+                  <td class="px-4 py-2" x-text="r.phone"></td>
+                  <td class="px-4 py-2">
+                    <span
+                      x-text="r.status"
+                      :class="r.status==='confirmed' ? 'text-green-600 font-bold' :
+                                 (r.status==='cancelled' ? 'text-red-600' : 'text-yellow-600')"
+                    ></span>
+                  </td>
+                  <td class="px-4 py-2 text-center space-x-2">
+                    <button
+                      @click="confirm(r.id)"
+                      class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded"
+                    >
+                      Confirmer
+                    </button>
+                    <button
+                      @click="cancel(r.id)"
+                      class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded"
+                    >
+                      Annuler
+                    </button>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Vue de la semaine -->
+      <section
+        class="bg-white p-6 rounded shadow max-w-6xl mx-auto mt-6"
+        x-show="view==='week'"
+      >
+        <h2 class="text-2xl font-bold mb-4">📆 Rendez-vous de la semaine</h2>
+        <div class="grid md:grid-cols-2 gap-6">
+          <template x-for="(day, idx) in weekDays" :key="idx">
+            <div class="border rounded p-4">
+              <h3 class="font-bold mb-2" x-text="day.label"></h3>
+              <template x-if="day.reservations.length===0">
+                <p class="text-gray-400 text-sm">Aucun rendez-vous.</p>
+              </template>
+              <ul>
+                <template x-for="r in day.reservations" :key="r.id">
+                  <li
+                    class="flex justify-between border-b py-1 text-sm"
+                    :class="r.status==='confirmed' ? 'text-green-700' :
+                             (r.status==='cancelled' ? 'text-red-600' : 'text-yellow-700')"
+                  >
+                    <span x-text="r.time_slot + ' - ' + r.fullname"></span>
+                    <span class="space-x-1">
+                      <button
+                        @click="confirm(r.id)"
+                        class="text-green-500 hover:underline"
+                      >
+                        ✔
+                      </button>
+                      <button
+                        @click="cancel(r.id)"
+                        class="text-red-500 hover:underline"
+                      >
+                        ✘
+                      </button>
+                    </span>
+                  </li>
+                </template>
+              </ul>
+            </div>
+          </template>
+        </div>
+      </section>
+    </main>
+
+    <!-- AlpineJS Logic -->
+    <script>
+      function adminApp() {
+        return {
+          loggedIn: false,
+          loginPhone: "",
+          loginPass: "",
+          reservations: [],
+          reservationsDay: [],
+          weekDays: [],
+          today: "",
+          view: "day",
+          timer: null,
+
+          init() {
+            const now = new Date();
+            this.today = now.toLocaleDateString("fr-FR", {
+              weekday: "long",
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+            });
+          },
+
+          async login() {
+            const res = await fetch("/api/admin/reservations", {
+              headers: {
+                "x-admin-phone": this.loginPhone,
+                "x-admin-pass": this.loginPass,
+              },
+            });
+            if (res.ok) {
+              this.loggedIn = true;
+              this.fetchReservations();
+              this.timer = setInterval(() => this.fetchReservations(), 30000);
+            } else {
+              alert("Échec de connexion admin");
+            }
+          },
+
+          logout() {
+            this.loggedIn = false;
+            this.reservations = [];
+            this.reservationsDay = [];
+            this.weekDays = [];
+            clearInterval(this.timer);
+          },
+
+          async fetchReservations() {
+            const res = await fetch("/api/admin/reservations", {
+              headers: {
+                "x-admin-phone": this.loginPhone,
+                "x-admin-pass": this.loginPass,
+              },
+            });
+            if (res.ok) {
+              let data = await res.json();
+              const todayStr = new Date().toISOString().slice(0, 10);
+
+              // Rendez-vous du jour
+              this.reservationsDay = data
+                .filter((r) => r.date === todayStr)
+                .sort((a, b) => a.time_slot.localeCompare(b.time_slot));
+
+              // Rendez-vous de la semaine
+              const now = new Date();
+              const start = new Date(now.setDate(now.getDate() - now.getDay())); // dimanche
+              const weekDays = [];
+              for (let i = 1; i <= 7; i++) {
+                let d = new Date(start);
+                d.setDate(start.getDate() + i);
+                const dateStr = d.toISOString().slice(0, 10);
+                const label = d.toLocaleDateString("fr-FR", {
+                  weekday: "long",
+                  day: "2-digit",
+                  month: "short",
+                });
+                weekDays.push({
+                  label: label,
+                  reservations: data
+                    .filter((r) => r.date === dateStr)
+                    .sort((a, b) => a.time_slot.localeCompare(b.time_slot)),
+                });
+              }
+              this.weekDays = weekDays;
+            }
+          },
+
+          async confirm(id) {
+            await fetch("/api/admin/update", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-admin-phone": this.loginPhone,
+                "x-admin-pass": this.loginPass,
+              },
+              body: JSON.stringify({ id: id }),
+            });
+            this.fetchReservations();
+          },
+
+          async cancel(id) {
+            await fetch("/api/admin/delete", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-admin-phone": this.loginPhone,
+                "x-admin-pass": this.loginPass,
+              },
+              body: JSON.stringify({ id: id }),
+            });
+            this.fetchReservations();
+          },
+        };
+      }
+    </script>
+  </body>
+</html>
